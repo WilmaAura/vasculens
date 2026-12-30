@@ -155,15 +155,18 @@ npm run build        # Verifikasi production build Next.js
 
 ## 5. Konvensi Git Commit, Alur Kerja & Pengelolaan Task
 
-Panduan operasional lengkap (`init`, `pull --rebase`, `add`, `commit`, `push`, PR, dan pembersihan branch) terdokumentasi di `docs/GIT_WORKFLOW.md`. Ringkasan aturan wajib:
+Panduan operasional lengkap (`init`, `pull`, `branch`, `add`, `commit`, `push`, PR ke `staging`, dan promosi ke `main`) terdokumentasi di `docs/GIT_WORKFLOW.md`. Ringkasan aturan wajib:
 
-- **Branching:** `main` selalu stabil; gunakan branch pendek per task/fase (`<type>/<fase>-<scope>-<ringkasan>`, misal `feat/fase0-infra-docker-postgres`).
-- **Sync & Staging Aman:** Selalu `git pull --rebase origin main` sebelum mulai/PR. Gunakan `git status` + `git diff` lalu `git add <path>` (hindari `git add .` tanpa verifikasi agar `.env`, `storage/`, dataset, atau binary ML tidak ikut ter-stage).
+- **Branching 3 Lapis:**
+  - `main`: branch final/stabil; hanya menerima PR dari `staging` yang sudah lolos uji.
+  - `staging`: branch integrasi untuk mencoba & menguji kode gabungan tim; hanya menerima PR dari branch anggota tim.
+  - Branch pribadi per anggota: `dev/wilma` (lead) dan `dev/<nama>` untuk anggota tim (opsional sub-branch `dev/<nama>/<topik>`).
+- **Sync & Staging Aman:** Selalu `git pull origin staging` di branch pribadi sebelum mulai ngoding/PR. Gunakan `git status` + `git diff` lalu `git add <path>` (hindari `git add .` tanpa verifikasi agar `.env`, `storage/`, dataset, atau binary ML tidak ikut ter-stage).
 - **Format Commit (Conventional Commits):** `<type>(<scope>): <ringkasan singkat>`
   - `type`: `feat`, `fix`, `docs`, `ml`, `refactor`, `test`, `chore`
   - `scope`: `frontend`, `backend`, `ml`, `fusion`, `storage`, `db`, `contracts`, `infra`
   - Contoh: `feat(fusion): implement weighted logit pooling for multimodal conditions`
-- **Push & Proteksi `main`:** Dilarang `git push --force` ke `main` (gunakan `--force-with-lease` hanya di branch fitur pribadi pasca-rebase).
+- **Push & Proteksi Branch:** Dilarang direct commit dan dilarang `git push --force` ke `main` maupun `staging` (gunakan `--force-with-lease` hanya di sub-branch pribadi jika diperlukan).
 - **Pengelolaan `TASKS.md`:**
   - Sebuah task hanya boleh dicentang (`- [x]`) setelah seluruh kriteria **Definition of Done (DoD)** pada fase terkait terpenuhi dan test terkait (`pytest`, `typecheck`, `lint`) lulus.
   - Jangan menggabungkan perubahan lintas fase yang belum teruji ke branch utama.
