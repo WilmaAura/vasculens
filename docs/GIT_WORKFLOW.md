@@ -28,43 +28,56 @@ git push -u origin main
 
 ---
 
-## 2. Strategi Branching (GitHub Flow)
+## 2. Strategi Branching 3 Lapis & Alur Tim
 
-- **`main` harus selalu dalam kondisi stabil, teruji, dan siap deploy.** Dilarang melakukan *direct commit* atau `git push --force` ke `main` setelah tahap inisialisasi awal.
-- Setiap pengerjaan task atau fase wajib menggunakan branch pendek terpisah dari `main`.
+VascuLens menggunakan alur **3 Lapis Branch** agar setiap anggota tim bebas bereksperimen tanpa merusak kode stabil, sekaligus menyediakan area uji gabungan sebelum masuk ke `main`:
 
-### Konvensi Penamaan Branch
-Format: `<type>/<fase>-<scope>-<ringkasan-kebab-case>`
+```text
+dev/wilma  ──┐
+dev/andi   ──┼──(Pull Request)──▶ staging (uji coba gabungan) ──(Pull Request)──▶ main (final & stabil)
+dev/budi   ──┘
+```
 
-- `feat/fase0-infra-docker-postgres`
-- `ml/fase1-diabetes-tabular`
-- `ml/fase2-hypertension-fundus`
-- `feat/fase3-fusion-logit-pooling`
-- `fix/fase4-assets-path-check`
-- `feat/fase5-frontend-wizard`
-- `docs/fase6-model-cards`
+### 2.1 Peran Masing-Masing Branch
+| Branch | Fungsi & Aturan |
+| :--- | :--- |
+| **`main`** | Branch **final, stabil, dan siap demo/deploy**. Hanya menerima merge/PR dari `staging` yang sudah lolos seluruh pengujian. **Dilarang** direct commit & `git push --force`. |
+| **`staging`** | Branch **uji coba gabungan (*integration sandbox*)** untuk mengetes apakah kode backend, frontend, database, dan ML dari seluruh anggota tim berjalan mulus bersama-sama. **Dilarang** direct commit & `git push --force`; hanya menerima PR dari branch anggota tim. |
+| **`dev/wilma`** | Branch pribadi milik Lead (`wilma`). Bisa membuat sub-branch fitur sementara seperti `dev/wilma/fusion` bila mengerjakan lebih dari satu tugas paralel. |
+| **`dev/<nama>`** | Branch pribadi milik masing-masing anggota tim (contoh: `dev/andi`, `dev/budi`, `dev/siti`), atau sub-branch spesifik `dev/<nama>/<topik>` untuk fitur tertentu. |
+
+### 2.2 Setup Awal Branch `staging` & Branch Pribadi (Sekali di Awal)
+Setelah `main` di-push ke `origin`:
+```bash
+# 1. Lead membuat branch staging dari main lalu push ke origin
+git switch main
+git switch -c staging
+git push -u origin staging
+
+# 2. Setiap anggota tim membuat branch pribadinya dari origin/staging
+git fetch origin
+git switch -c dev/<nama> origin/staging
+git push -u origin dev/<nama>
+# Contoh untuk lead:
+git switch -c dev/wilma origin/staging
+git push -u origin dev/wilma
+```
 
 ---
 
-## 3. Siklus Kerja Harian (Pull -> Branch -> Add -> Test -> Commit -> Push)
+## 3. Siklus Kerja Harian (Sync -> Code -> Add -> Test -> Commit -> Push)
 
 ### 3.1 Sinkronisasi Sebelum Mulai (`git pull`)
-Selalu perbarui branch `main` lokal sebelum membuat branch baru agar terhindar dari konflik berkepanjangan:
+Sebelum mulai ngoding setiap hari (atau sebelum membuat PR ke `staging`), tarik pembaruan terbaru dari `origin/staging` ke branch pribadi Anda:
 
 ```bash
-git switch main
-git pull --rebase origin main
-git switch -c feat/fase0-infra-docker-postgres
+git switch dev/<nama>
+git pull origin staging
+# atau:
+git fetch origin && git merge origin/staging
 ```
 
-Jika Anda sudah berada di branch fitur dan ingin mengambil pembaruan terbaru dari `main`:
-
-```bash
-git fetch origin
-git rebase origin/main
-```
-
-> **Tips:** Gunakan `--rebase` saat `pull` agar histori commit tetap linear dan mudah ditinjau, kecuali pada branch bersama yang dipakai lebih dari satu orang.
+> **Catatan:** Untuk branch pribadi jangka panjang (`dev/<nama>`), gunakan `merge` dari `origin/staging` (bukan rebase berulang) agar tidak perlu force-push dan histori antar anggota tetap aman. Jika membuat sub-branch fitur pendek (`dev/<nama>/<topik>`), pastikan sumbernya selalu dari `origin/staging` terbaru.
 
 ---
 
@@ -153,45 +166,45 @@ Mengacu pada `AGENTS.md`, seluruh commit wajib mengikuti format:
 
 ### 3.5 Mengirim Perubahan (`git push`)
 ```bash
-# Push pertama kali untuk branch baru
-git push -u origin feat/fase0-infra-docker-postgres
+# Push ke branch pribadi masing-masing
+git push -u origin dev/<nama>
 
-# Push lanjutan di branch yang sama
+# Push lanjutan di branch pribadi yang sama
 git push
 ```
 
 **Aturan Keras `git push`:**
-- **DILARANG** `git push --force` ke branch `main`.
-- Jika Anda melakukan `git rebase` pada branch fitur **pribadi** yang sudah pernah di-push, gunakan `--force-with-lease` (bukan `--force`) agar tidak menimpa commit rekan lain secara tidak sengaja:
-  ```bash
-  git push --force-with-lease
-  ```
+- **DILARANG** `git push --force` ke branch `main` maupun `staging`.
+- Gunakan `--force-with-lease` **hanya** pada sub-branch fitur pribadi yang belum di-merge ke `staging` apabila Anda baru melakukan rebase lokal.
 
 ---
 
-## 4. Pull Request (PR), Review & Merge
+## 4. Pull Request (PR), Uji di `staging`, & Promosi ke `main`
 
-1. **Sinkronisasi Akhir Sebelum PR:**
+1. **Sinkronisasi Akhir Sebelum PR ke `staging`:**
    ```bash
-   git fetch origin
-   git rebase origin/main
+   git switch dev/<nama>
+   git pull origin staging
    ```
-2. **Deskripsi PR Wajib Memuat:**
+   Selesaikan konflik (jika ada) di branch `dev/<nama>`, jalankan ulang test, lalu `git push`.
+
+2. **Buat PR ke `staging` (`dev/<nama>` -> `staging`):**
+   Deskripsi PR wajib memuat:
    - Referensi fase/task di `TASKS.md`.
    - Ringkasan perubahan teknis & apakah ada pembaruan `CONTRACTS.md`.
-   - Bukti verifikasi (output `pytest`, `ruff`, `mypy`, `npm run typecheck`/`build`, atau screenshot UI untuk perubahan `frontend/`).
-3. **Merge & Pembersihan Branch:**
-   Setelah PR disetujui dan CI/test lulus (disarankan *Squash and Merge* atau *Rebase and Merge* agar `main` tetap bersih):
-   ```bash
-   git switch main
-   git pull --rebase origin main
+   - Bukti verifikasi lokal (`pytest`, `ruff`, `mypy`, `npm run typecheck`/`build`, atau screenshot UI).
 
-   # Hapus branch lokal yang sudah di-merge
-   git branch -d feat/fase0-infra-docker-postgres
+3. **Uji Coba Gabungan di `staging`:**
+   - Setelah PR di-merge ke `staging`, tim menguji integrasi penuh di `staging` (`docker compose up -d`, migrasi `alembic upgrade head`, backend + frontend + ML inference).
+   - **Jika ditemukan bug/error di `staging`:** jangan perbaiki langsung di `staging`; perbaiki di branch `dev/<nama>`, commit, push, lalu buat PR perbaikan ke `staging`.
 
-   # Bersihkan referensi remote branch yang sudah dihapus
-   git fetch --prune
-   ```
+4. **Promosi ke `main` (`staging` -> `main`):**
+   - Setelah `staging` terbukti berjalan lancar dan seluruh kriteria **Definition of Done (DoD)** pada fase terkait di `TASKS.md` lulus, Lead membuat PR dari `staging` ke `main`.
+   - Jika menggunakan sub-branch sementara (`dev/<nama>/<topik>`), hapus setelah masuk ke `staging`:
+     ```bash
+     git branch -d dev/<nama>/<topik>
+     git fetch --prune
+     ```
 
 ---
 

@@ -53,7 +53,8 @@ Sebelum menulis atau mengubah kode, seluruh developer dan coding agent wajib mer
 | [`CONTRACTS.md`](./CONTRACTS.md) | *Single Source of Truth* untuk skema input, kontrak model & `manifest.json`, formula Late Fusion, REST API `/api/v1`, dan DDL PostgreSQL 16. |
 | [`AGENTS.md`](./AGENTS.md) | Struktur monorepo, aturan *Contract-First*, perintah standar, *safety guardrails*, dan konvensi Git commit. |
 | [`TASKS.md`](./TASKS.md) | Roadmap implementasi bertahap (Fase 0–6) beserta checklist dan *Definition of Done (DoD)*. |
-| [`docs/GIT_WORKFLOW.md`](./docs/GIT_WORKFLOW.md) | Panduan alur kerja Git (`pull`, `branch`, `add`, `commit`, `push`, PR) & proteksi data medis. |
+| [`docs/TEAM_WORKFLOW.md`](./docs/TEAM_WORKFLOW.md) | Panduan ringkas alur kerja tim (branch 3 lapis, cara buat branch, dan siklus harian). |
+| [`docs/GIT_WORKFLOW.md`](./docs/GIT_WORKFLOW.md) | Panduan teknis Git lengkap (`init`, `pull`, `add`, `commit`, `push`, PR) & proteksi data medis. |
 
 ---
 

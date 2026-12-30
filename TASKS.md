@@ -5,12 +5,12 @@ Checklist ini menjadi acuan eksekusi bertahap dari fondasi infrastruktur hingga 
 ---
 
 ## Fase 0 — Inisialisasi Monorepo, Infrastruktur & Validasi Kontrak
-- [ ] Inisialisasi struktur direktori monorepo sesuai `AGENTS.md` (`frontend/`, `backend/`, `ml/`, `tests/`, `docs/`).
-- [ ] Buat `docker-compose.yml` (service `postgres:16` dengan healthcheck & volume persisten, serta profil opsional `minio` untuk uji S3) dan `.env.example`.
-- [ ] Setup project `backend/` (Python `>= 3.11`, FastAPI, Pydantic v2, SQLAlchemy 2.x, Alembic, `ruff`, `mypy`, `pytest`).
-- [ ] Setup project `frontend/` (Next.js App Router, TypeScript strict, Tailwind CSS, Recharts, ESLint).
-- [ ] Implementasikan kerangka `StorageService` (`LocalStorageService` & `S3StorageService` interface) serta validasi regex `storageKey` anti path-traversal.
-- [ ] Buat script/test validasi sinkronisasi schema Pydantic + TypeScript types terhadap `CONTRACTS.md`.
+- [x] Inisialisasi struktur direktori monorepo sesuai `AGENTS.md` (`frontend/`, `backend/`, `ml/`, `tests/`, `docs/`).
+- [x] Buat `docker-compose.yml` (service `postgres:16` dengan healthcheck & volume persisten, serta profil opsional `minio` untuk uji S3) dan `.env.example`.
+- [x] Setup project `backend/` (Python `>= 3.11`, FastAPI, Pydantic v2, SQLAlchemy 2.x, Alembic, `ruff`, `mypy`, `pytest`).
+- [x] Setup project `frontend/` (Next.js App Router, TypeScript strict, Tailwind CSS, Recharts, ESLint).
+- [x] Implementasikan kerangka `StorageService` (`LocalStorageService` & `S3StorageService` interface) serta validasi regex `storageKey` anti path-traversal.
+- [x] Buat script/test validasi sinkronisasi schema Pydantic + TypeScript types terhadap `CONTRACTS.md`.
 
 **Definition of Done (DoD) Fase 0:**
 - `docker compose up -d postgres` berjalan sehat (`healthy`).
